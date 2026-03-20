@@ -15,6 +15,7 @@ public class TransaccionConfiguration : IEntityTypeConfiguration<Transaccion>
 
         builder.Property(e => e.UsuarioId).HasColumnType("decimal(16, 0)").IsRequired();
         builder.Property(e => e.TransaccionTipo).HasColumnType("nchar(1)").IsRequired();
+        builder.Property(e => e.TransaccionCant).HasColumnType("decimal(10, 2)");
         builder.Property(e => e.TransaccionFecha).IsRequired();
         builder.Property(e => e.TransaccionImporte).HasColumnType("money").IsRequired();
         builder.Property(e => e.TransaccionNoReferen).HasMaxLength(100);

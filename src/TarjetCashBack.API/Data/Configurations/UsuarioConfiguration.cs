@@ -27,6 +27,7 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.Property(e => e.MontoDisponible).HasColumnType("decimal(10, 0)").IsRequired();
         builder.Property(e => e.MontoUtilizado).HasColumnType("decimal(10, 0)").IsRequired();
         builder.Property(e => e.MontoAcumulados).HasColumnType("decimal(10, 0)").IsRequired();
+        builder.Property(e => e.UsuarioFechaNacimiento).HasColumnType("date");
 
         builder.HasOne(e => e.Negocio)
             .WithMany(n => n.Usuarios)

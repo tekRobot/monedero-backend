@@ -144,6 +144,9 @@ namespace TarjetCashBack.API.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<decimal?>("TransaccionCant")
+                        .HasColumnType("decimal(10, 2)");
+
                     b.Property<string>("TransaccionTipo")
                         .IsRequired()
                         .HasColumnType("nchar(1)");
@@ -198,8 +201,8 @@ namespace TarjetCashBack.API.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<DateTime?>("UsuarioFechaNacimiento")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly?>("UsuarioFechaNacimiento")
+                        .HasColumnType("date");
 
                     b.Property<DateTime>("UsuarioMiembroDesde")
                         .HasColumnType("datetime2");

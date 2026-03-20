@@ -19,7 +19,7 @@ public class Usuario
     public decimal MontoUtilizado { get; set; }
     public decimal MontoAcumulados { get; set; }
     public short MontoDetCount { get; set; }
-    public DateTime? UsuarioFechaNacimiento { get; set; }
+    public DateOnly? UsuarioFechaNacimiento { get; set; }
 
     // Navigation
     public Negocio Negocio { get; set; } = null!;

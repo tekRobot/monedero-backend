@@ -5,6 +5,7 @@ public class Transaccion
     public long TransaccionId { get; set; }
     public long UsuarioId { get; set; }
     public string TransaccionTipo { get; set; } = null!;
+    public decimal? TransaccionCant { get; set; }
     public DateTime TransaccionFecha { get; set; }
     public decimal TransaccionImporte { get; set; }
     public string? TransaccionNoReferen { get; set; }
