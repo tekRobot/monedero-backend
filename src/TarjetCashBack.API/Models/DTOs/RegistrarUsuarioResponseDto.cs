@@ -9,5 +9,6 @@ public class RegistrarUsuarioResponseDto
     public string? UsuarioTelefono { get; set; }
     public string? UsuarioCorreo { get; set; }
     public short Titular { get; set; }
+    public DateOnly? UsuarioFechaNacimiento { get; set; }
     public DateTime UsuarioMiembroDesde { get; set; }
 }

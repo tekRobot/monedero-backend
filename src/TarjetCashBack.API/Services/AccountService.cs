@@ -52,7 +52,7 @@ public class AccountService : IAccountService
             })
             .ToListAsync();
 
-        var response = new EstadoCuentaResponseDto
+        return ServiceResult<EstadoCuentaResponseDto>.Success(new EstadoCuentaResponseDto
         {
             Usuario = new UsuarioEstadoDto
             {
@@ -67,9 +67,7 @@ public class AccountService : IAccountService
                 MontoUtilizado  = montoUtilizado
             },
             Transacciones = transacciones
-        };
-
-        return ServiceResult<EstadoCuentaResponseDto>.Success(response);
+        });
     }
 
     public async Task<ServiceResult<AbonarSaldoResponseDto>> AbonarSaldoAsync(AbonarSaldoRequestDto request)
@@ -86,15 +84,9 @@ public class AccountService : IAccountService
         if (usuario.Titular != 1)
             return ServiceResult<AbonarSaldoResponseDto>.Error("Solo se puede abonar saldo a un usuario titular.");
 
-        var ahora = DateTime.Now;
-
-        long transaccionId = await _context.Transacciones.AnyAsync()
-            ? await _context.Transacciones.MaxAsync(t => t.TransaccionId) + 1
-            : 1L;
-
-        long saldoDetId = await _context.SaldosDetalle.AnyAsync()
-            ? await _context.SaldosDetalle.MaxAsync(s => s.SaldoDetId) + 1
-            : 1L;
+        var ahora         = DateTime.Now;
+        long transaccionId = await NextId("seq_TransaccionId");
+        long saldoDetId    = await NextId("seq_SaldoDetId");
 
         var transaccion = new Transaccion
         {
@@ -147,7 +139,6 @@ public class AccountService : IAccountService
         if (usuario is null)
             return ServiceResult<RestarSaldoResponseDto>.Error("Usuario no encontrado.");
 
-        // El saldo siempre se descuenta del titular
         var titular = await _context.Usuarios
             .FirstOrDefaultAsync(u => u.UsuarioId == usuario.IdTitular);
 
@@ -157,15 +148,9 @@ public class AccountService : IAccountService
         if (titular.MontoDisponible < request.Importe)
             return ServiceResult<RestarSaldoResponseDto>.Error("Saldo insuficiente.");
 
-        var ahora = DateTime.Now;
-
-        long transaccionId = await _context.Transacciones.AnyAsync()
-            ? await _context.Transacciones.MaxAsync(t => t.TransaccionId) + 1
-            : 1L;
-
-        long saldoDetId = await _context.SaldosDetalle.AnyAsync()
-            ? await _context.SaldosDetalle.MaxAsync(s => s.SaldoDetId) + 1
-            : 1L;
+        var ahora         = DateTime.Now;
+        long transaccionId = await NextId("seq_TransaccionId");
+        long saldoDetId    = await NextId("seq_SaldoDetId");
 
         var transaccion = new Transaccion
         {
@@ -190,7 +175,6 @@ public class AccountService : IAccountService
             SaldoDetFecha     = ahora
         };
 
-        // Solo se actualiza el saldo del titular
         titular.MontoDisponible -= request.Importe;
         titular.MontoUtilizado  += request.Importe;
 
@@ -217,5 +201,16 @@ public class AccountService : IAccountService
         var numero = rng.Next(10000, 99999).ToString();
         var sufijo = new string([letras[rng.Next(letras.Length)], letras[rng.Next(letras.Length)]]);
         return $"{prefijo}-{numero}-{sufijo}";
+    }
+
+    private async Task<long> NextId(string sequence)
+    {
+        var conn = _context.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open)
+            await conn.OpenAsync();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"SELECT NEXT VALUE FOR {sequence}";
+        var result = await cmd.ExecuteScalarAsync();
+        return Convert.ToInt64(result);
     }
 }

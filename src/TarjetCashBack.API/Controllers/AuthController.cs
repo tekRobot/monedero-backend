@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TarjetCashBack.API.Common;
 using TarjetCashBack.API.Models.DTOs;
 using TarjetCashBack.API.Services;
 
@@ -23,9 +24,9 @@ public class AuthController : ControllerBase
         var result = await _authService.LoginAsync(request);
 
         if (!result.IsSuccess)
-            return Unauthorized(new { message = result.ErrorMessage });
+            return Unauthorized(ApiResponse<LoginResponseDto>.Fail(result.ErrorMessage!));
 
-        return Ok(result.Data);
+        return Ok(ApiResponse<LoginResponseDto>.Ok("Login exitoso.", result.Data!));
     }
 
     [HttpPost("register")]
@@ -34,8 +35,8 @@ public class AuthController : ControllerBase
         var result = await _usuarioService.RegistrarAsync(request);
 
         if (!result.IsSuccess)
-            return BadRequest(new { message = result.ErrorMessage });
+            return BadRequest(ApiResponse<RegistrarUsuarioResponseDto>.Fail(result.ErrorMessage!));
 
-        return Ok(result.Data);
+        return Ok(ApiResponse<RegistrarUsuarioResponseDto>.Ok("Usuario registrado correctamente.", result.Data!));
     }
 }

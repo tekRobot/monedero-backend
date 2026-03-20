@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TarjetCashBack.API.Common;
 using TarjetCashBack.API.Models.DTOs;
 using TarjetCashBack.API.Services;
 
@@ -15,36 +16,36 @@ public class AccountController : ControllerBase
         _accountService = accountService;
     }
 
-    [HttpGet("{usuarioId}")]
+    [HttpGet("{usuarioId}/balance")]
     public async Task<IActionResult> GetEstadoCuenta(long usuarioId)
     {
         var result = await _accountService.GetEstadoCuentaAsync(usuarioId);
 
         if (!result.IsSuccess)
-            return NotFound(new { message = result.ErrorMessage });
+            return NotFound(ApiResponse<EstadoCuentaResponseDto>.Fail(result.ErrorMessage!));
 
-        return Ok(result.Data);
+        return Ok(ApiResponse<EstadoCuentaResponseDto>.Ok("Consulta realizada correctamente.", result.Data!));
     }
 
-    [HttpPost("credit")]
-    public async Task<IActionResult> Credit([FromBody] AbonarSaldoRequestDto request)
+    [HttpPost("wallet/add")]
+    public async Task<IActionResult> WalletAdd([FromBody] AbonarSaldoRequestDto request)
     {
         var result = await _accountService.AbonarSaldoAsync(request);
 
         if (!result.IsSuccess)
-            return BadRequest(new { message = result.ErrorMessage });
+            return BadRequest(ApiResponse<AbonarSaldoResponseDto>.Fail(result.ErrorMessage!));
 
-        return Ok(result.Data);
+        return Ok(ApiResponse<AbonarSaldoResponseDto>.Ok("Saldo acreditado correctamente.", result.Data!));
     }
 
-    [HttpPost("charge")]
-    public async Task<IActionResult> Charge([FromBody] RestarSaldoRequestDto request)
+    [HttpPost("wallet/redeem")]
+    public async Task<IActionResult> WalletRedeem([FromBody] RestarSaldoRequestDto request)
     {
         var result = await _accountService.RestarSaldoAsync(request);
 
         if (!result.IsSuccess)
-            return BadRequest(new { message = result.ErrorMessage });
+            return BadRequest(ApiResponse<RestarSaldoResponseDto>.Fail(result.ErrorMessage!));
 
-        return Ok(result.Data);
+        return Ok(ApiResponse<RestarSaldoResponseDto>.Ok("Saldo redimido correctamente.", result.Data!));
     }
 }
