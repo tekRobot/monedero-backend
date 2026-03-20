@@ -19,6 +19,7 @@ public class TransaccionConfiguration : IEntityTypeConfiguration<Transaccion>
         builder.Property(e => e.TransaccionFecha).IsRequired();
         builder.Property(e => e.TransaccionImporte).HasColumnType("money").IsRequired();
         builder.Property(e => e.TransaccionNoReferen).HasMaxLength(100);
+        builder.HasIndex(e => e.TransaccionNoReferen).IsUnique();
         builder.Property(e => e.TransaccionUtil).HasColumnType("nchar(1)");
         builder.Property(e => e.TransaccionRefCanje).HasMaxLength(20);
         builder.Property(e => e.TransaccionFolioTick).HasMaxLength(20);

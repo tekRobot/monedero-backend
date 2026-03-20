@@ -159,6 +159,10 @@ namespace TarjetCashBack.API.Migrations
 
                     b.HasKey("TransaccionId");
 
+                    b.HasIndex("TransaccionNoReferen")
+                        .IsUnique()
+                        .HasFilter("[TransaccionNoReferen] IS NOT NULL");
+
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("Transacciones", (string)null);

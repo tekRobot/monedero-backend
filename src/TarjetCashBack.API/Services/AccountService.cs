@@ -95,7 +95,7 @@ public class AccountService : IAccountService
             TransaccionTipo      = "A",
             TransaccionFecha     = ahora,
             TransaccionImporte   = request.Importe,
-            TransaccionNoReferen = GenerarFolio("AB"),
+            TransaccionNoReferen = await GenerarFolioUnico("AB"),
             TransaccionRefCanje  = "0",
             TransaccionFolioTick = "0",
             TransaccionSucursal  = "0"
@@ -159,7 +159,7 @@ public class AccountService : IAccountService
             TransaccionTipo      = "C",
             TransaccionFecha     = ahora,
             TransaccionImporte   = request.Importe,
-            TransaccionNoReferen = GenerarFolio("CR"),
+            TransaccionNoReferen = await GenerarFolioUnico("CR"),
             TransaccionRefCanje  = "0",
             TransaccionFolioTick = request.FolioTick,
             TransaccionSucursal  = request.Sucursal
@@ -194,13 +194,20 @@ public class AccountService : IAccountService
         });
     }
 
-    private static string GenerarFolio(string prefijo)
+    private async Task<string> GenerarFolioUnico(string prefijo)
     {
         const string letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        var rng    = Random.Shared;
-        var numero = rng.Next(10000, 99999).ToString();
-        var sufijo = new string([letras[rng.Next(letras.Length)], letras[rng.Next(letras.Length)]]);
-        return $"{prefijo}-{numero}-{sufijo}";
+        var rng = Random.Shared;
+        string folio;
+        do
+        {
+            var numero = rng.Next(10000, 99999).ToString();
+            var sufijo = new string([letras[rng.Next(letras.Length)], letras[rng.Next(letras.Length)]]);
+            folio = $"{prefijo}-{numero}-{sufijo}";
+        }
+        while (await _context.Transacciones.AnyAsync(t => t.TransaccionNoReferen == folio));
+
+        return folio;
     }
 
     private async Task<long> NextId(string sequence)
