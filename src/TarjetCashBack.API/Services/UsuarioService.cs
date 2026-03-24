@@ -46,7 +46,7 @@ public class UsuarioService : IUsuarioService
             UsuarioApellido        = request.UsuarioApellido,
             UsuarioRol             = "CLIE",
             UsuarioTelefono        = request.UsuarioTelefono,
-            UsuarioPass            = BCrypt.Net.BCrypt.HashPassword(request.UsuarioPass),
+            UsuarioPass            = request.UsuarioPass,
             UsuarioMiembroDesde    = ahora,
             UsuarioActivo          = 1,
             UsuarioUltLogin        = ahora,

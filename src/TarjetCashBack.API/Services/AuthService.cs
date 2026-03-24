@@ -20,7 +20,7 @@ public class AuthService : IAuthService
             .FirstOrDefaultAsync(u => u.UsuarioTelefono != null &&
                                       u.UsuarioTelefono.Trim() == request.Telefono.Trim());
 
-        if (usuario is null || !BCrypt.Net.BCrypt.Verify(request.Password, usuario.UsuarioPass))
+        if (usuario is null || usuario.UsuarioPass != request.Password)
             return ServiceResult<LoginResponseDto>.Error("Teléfono o contraseña incorrectos.");
 
         if (usuario.UsuarioActivo == 0)
