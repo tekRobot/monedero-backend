@@ -41,14 +41,14 @@ public class AccountService : IAccountService
             {
                 TransaccionId        = t.TransaccionId,
                 UsuarioId            = t.UsuarioId,
-                TransaccionTipo      = t.TransaccionTipo,
+                TransaccionTipo      = t.TransaccionTipo.Trim(),
                 TransaccionCant      = t.TransaccionCant,
                 TransaccionFecha     = t.TransaccionFecha,
                 TransaccionImporte   = t.TransaccionImporte,
-                TransaccionNoReferen = t.TransaccionNoReferen,
-                TransaccionRefCanje  = t.TransaccionRefCanje,
-                TransaccionFolioTick = t.TransaccionFolioTick,
-                TransaccionSucursal  = t.TransaccionSucursal
+                TransaccionNoReferen = t.TransaccionNoReferen != null ? t.TransaccionNoReferen.Trim() : null,
+                TransaccionRefCanje  = t.TransaccionRefCanje != null ? t.TransaccionRefCanje.Trim() : null,
+                TransaccionFolioTick = t.TransaccionFolioTick != null ? t.TransaccionFolioTick.Trim() : null,
+                TransaccionSucursal  = t.TransaccionSucursal != null ? t.TransaccionSucursal.Trim() : null
             })
             .ToListAsync();
 
@@ -59,9 +59,9 @@ public class AccountService : IAccountService
                 UsuarioId       = usuario.UsuarioId,
                 Titular         = usuario.Titular,
                 IdTitular       = usuario.IdTitular,
-                UsuarioNombre   = usuario.UsuarioNombre,
-                UsuarioApellido = usuario.UsuarioApellido,
-                UsuarioTelefono = usuario.UsuarioTelefono,
+                UsuarioNombre   = usuario.UsuarioNombre.Trim(),
+                UsuarioApellido = usuario.UsuarioApellido?.Trim(),
+                UsuarioTelefono = usuario.UsuarioTelefono?.Trim(),
                 NegocioId       = usuario.NegocioId,
                 MontoDisponible = montoDisponible,
                 MontoUtilizado  = montoUtilizado

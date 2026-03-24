@@ -28,16 +28,16 @@ public class AuthService : IAuthService
 
         var response = new LoginResponseDto
         {
-            UsuarioId = usuario.UsuarioId,
-            NegocioId = usuario.NegocioId,
-            Titular = usuario.Titular,
-            IdTitular = usuario.IdTitular,
-            UsuarioNombre = usuario.UsuarioNombre,
-            UsuarioApellido = usuario.UsuarioApellido,
-            UsuarioRol = usuario.UsuarioRol,
-            UsuarioTelefono = usuario.UsuarioTelefono,
-            UsuarioActivo = usuario.UsuarioActivo,
-            TipoUsuario = ResolverTipoUsuario(usuario.UsuarioRol)
+            UsuarioId       = usuario.UsuarioId,
+            NegocioId       = usuario.NegocioId,
+            Titular         = usuario.Titular,
+            IdTitular       = usuario.IdTitular,
+            UsuarioNombre   = usuario.UsuarioNombre.Trim(),
+            UsuarioApellido = usuario.UsuarioApellido?.Trim(),
+            UsuarioRol      = usuario.UsuarioRol?.Trim(),
+            UsuarioTelefono = usuario.UsuarioTelefono?.Trim(),
+            UsuarioActivo   = usuario.UsuarioActivo,
+            TipoUsuario     = ResolverTipoUsuario(usuario.UsuarioRol)
         };
 
         return ServiceResult<LoginResponseDto>.Success(response);

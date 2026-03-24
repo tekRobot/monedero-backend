@@ -75,6 +75,33 @@ public class UsuarioService : IUsuarioService
         });
     }
 
+    public async Task<ServiceResult<List<ClientePorNegocioDto>>> GetClientesPorNegocioAsync(long negocioId)
+    {
+        var negocioExiste = await _context.Negocios.AnyAsync(n => n.NegocioId == negocioId);
+
+        if (!negocioExiste)
+            return ServiceResult<List<ClientePorNegocioDto>>.Error("El negocio especificado no existe.");
+
+        var clientes = await _context.Usuarios
+            .Where(u => u.NegocioId == negocioId)
+            .OrderBy(u => u.UsuarioNombre)
+            .Select(u => new ClientePorNegocioDto
+            {
+                UsuarioId              = u.UsuarioId,
+                NegocioId              = u.NegocioId,
+                Titular                = u.Titular,
+                IdTitular              = u.IdTitular,
+                UsuarioNombre          = u.UsuarioNombre.Trim(),
+                UsuarioApellido        = u.UsuarioApellido != null ? u.UsuarioApellido.Trim() : null,
+                UsuarioTelefono        = u.UsuarioTelefono != null ? u.UsuarioTelefono.Trim() : null,
+                UsuarioCorreo          = u.UsuarioCorreo != null ? u.UsuarioCorreo.Trim() : null,
+                UsuarioFechaNacimiento = u.UsuarioFechaNacimiento
+            })
+            .ToListAsync();
+
+        return ServiceResult<List<ClientePorNegocioDto>>.Success(clientes);
+    }
+
     private async Task<long> NextId(string sequence)
     {
         var conn = _context.Database.GetDbConnection();

@@ -6,4 +6,5 @@ namespace TarjetCashBack.API.Services;
 public interface IUsuarioService
 {
     Task<ServiceResult<RegistrarUsuarioResponseDto>> RegistrarAsync(RegistrarUsuarioRequestDto request);
+    Task<ServiceResult<List<ClientePorNegocioDto>>> GetClientesPorNegocioAsync(long negocioId);
 }

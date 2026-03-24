@@ -36,7 +36,7 @@ public class GlobalExceptionMiddleware
         {
             statusCode = context.Response.StatusCode,
             message = "An unexpected error occurred.",
-            detail = exception.Message
+            detail = exception.InnerException?.Message ?? exception.Message
         };
 
         return context.Response.WriteAsync(JsonSerializer.Serialize(response));
