@@ -30,6 +30,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<INegocioService, NegocioService>();
 
 builder.Services.AddCors(options =>
 {
