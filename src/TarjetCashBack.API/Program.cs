@@ -38,7 +38,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(
                 "http://localhost:5173",
-                "https://monederotarjet.netlify.app")
+                "https://monederotarjet.netlify.app",
+                "https://tarjet-fid.site")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
