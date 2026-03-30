@@ -11,7 +11,7 @@ public class NegocioConfiguration : IEntityTypeConfiguration<Negocio>
         builder.ToTable("Negocios");
 
         builder.HasKey(e => e.NegocioId);
-        builder.Property(e => e.NegocioId).HasColumnType("decimal(16, 0)").ValueGeneratedNever();
+        builder.Property(e => e.NegocioId).HasColumnType("decimal(16, 0)").ValueGeneratedOnAdd();
 
         builder.Property(e => e.NegocioIdTarjet).HasColumnType("decimal(16, 0)").IsRequired();
         builder.Property(e => e.NegocioDesc).HasMaxLength(100);

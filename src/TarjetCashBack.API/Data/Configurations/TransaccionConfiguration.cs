@@ -11,7 +11,7 @@ public class TransaccionConfiguration : IEntityTypeConfiguration<Transaccion>
         builder.ToTable("Transacciones");
 
         builder.HasKey(e => e.TransaccionId);
-        builder.Property(e => e.TransaccionId).HasColumnType("decimal(16, 0)").ValueGeneratedNever();
+        builder.Property(e => e.TransaccionId).HasColumnType("decimal(16, 0)").ValueGeneratedOnAdd();
 
         builder.Property(e => e.UsuarioId).HasColumnType("decimal(16, 0)").IsRequired();
         builder.Property(e => e.TransaccionTipo).HasColumnType("nchar(1)").IsRequired();

@@ -11,7 +11,7 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.ToTable("Usuarios");
 
         builder.HasKey(e => e.UsuarioId);
-        builder.Property(e => e.UsuarioId).HasColumnType("decimal(16, 0)").ValueGeneratedNever();
+        builder.Property(e => e.UsuarioId).HasColumnType("decimal(16, 0)").ValueGeneratedOnAdd();
 
         builder.Property(e => e.NegocioId).HasColumnType("decimal(16, 0)").IsRequired();
         builder.Property(e => e.Titular).IsRequired();

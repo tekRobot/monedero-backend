@@ -33,15 +33,13 @@ public class UsuarioService : IUsuarioService
         if (request.Titular == 0 && request.IdTitular is null)
             return ServiceResult<RegistrarUsuarioResponseDto>.Error("Se requiere IdTitular cuando el usuario no es titular.");
 
-        long nuevoId = await NextId("seq_UsuarioId");
         var ahora = DateTime.Now;
 
         var usuario = new Usuario
         {
-            UsuarioId              = nuevoId,
             NegocioId              = request.NegocioId,
             Titular                = request.Titular,
-            IdTitular              = request.Titular == 1 ? nuevoId : request.IdTitular,
+            IdTitular              = request.Titular == 1 ? (long?)null : request.IdTitular,
             UsuarioNombre          = request.UsuarioNombre,
             UsuarioApellido        = request.UsuarioApellido,
             UsuarioRol             = "CLIE",
@@ -61,17 +59,23 @@ public class UsuarioService : IUsuarioService
         _context.Usuarios.Add(usuario);
         await _context.SaveChangesAsync();
 
+        if (request.Titular == 1)
+        {
+            usuario.IdTitular = usuario.UsuarioId;
+            await _context.SaveChangesAsync();
+        }
+
         return ServiceResult<RegistrarUsuarioResponseDto>.Success(new RegistrarUsuarioResponseDto
         {
-            UsuarioId           = usuario.UsuarioId,
-            NegocioId           = usuario.NegocioId,
-            UsuarioNombre       = usuario.UsuarioNombre,
-            UsuarioApellido     = usuario.UsuarioApellido,
-            UsuarioTelefono     = usuario.UsuarioTelefono,
-            UsuarioCorreo       = usuario.UsuarioCorreo,
-            Titular                  = usuario.Titular,
-            UsuarioFechaNacimiento   = usuario.UsuarioFechaNacimiento,
-            UsuarioMiembroDesde      = usuario.UsuarioMiembroDesde
+            UsuarioId              = usuario.UsuarioId,
+            NegocioId              = usuario.NegocioId,
+            UsuarioNombre          = usuario.UsuarioNombre,
+            UsuarioApellido        = usuario.UsuarioApellido,
+            UsuarioTelefono        = usuario.UsuarioTelefono,
+            UsuarioCorreo          = usuario.UsuarioCorreo,
+            Titular                = usuario.Titular,
+            UsuarioFechaNacimiento = usuario.UsuarioFechaNacimiento,
+            UsuarioMiembroDesde    = usuario.UsuarioMiembroDesde
         });
     }
 
@@ -100,16 +104,5 @@ public class UsuarioService : IUsuarioService
             .ToListAsync();
 
         return ServiceResult<List<ClientePorNegocioDto>>.Success(clientes);
-    }
-
-    private async Task<long> NextId(string sequence)
-    {
-        var conn = _context.Database.GetDbConnection();
-        if (conn.State != System.Data.ConnectionState.Open)
-            await conn.OpenAsync();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = $"SELECT NEXT VALUE FOR {sequence}";
-        var result = await cmd.ExecuteScalarAsync();
-        return Convert.ToInt64(result);
     }
 }

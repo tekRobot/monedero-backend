@@ -84,13 +84,10 @@ public class AccountService : IAccountService
         if (usuario.Titular != 1)
             return ServiceResult<AbonarSaldoResponseDto>.Error("Solo se puede abonar saldo a un usuario titular.");
 
-        var ahora         = DateTime.Now;
-        long transaccionId = await NextId("seq_TransaccionId");
-        long saldoDetId    = await NextId("seq_SaldoDetId");
+        var ahora = DateTime.Now;
 
         var transaccion = new Transaccion
         {
-            TransaccionId        = transaccionId,
             UsuarioId            = usuario.UsuarioId,
             TransaccionTipo      = "A",
             TransaccionFecha     = ahora,
@@ -101,11 +98,13 @@ public class AccountService : IAccountService
             TransaccionSucursal  = "0"
         };
 
+        _context.Transacciones.Add(transaccion);
+        await _context.SaveChangesAsync();
+
         var saldoDet = new SaldoDetalle
         {
-            SaldoDetId        = saldoDetId,
             UsuarioId         = usuario.UsuarioId,
-            TransaccionId     = transaccionId,
+            TransaccionId     = transaccion.TransaccionId,
             SaldoDetAsignado  = request.Importe,
             SaldoDetConsumido = 0,
             SaldoDetFecha     = ahora
@@ -113,14 +112,13 @@ public class AccountService : IAccountService
 
         usuario.MontoDisponible += request.Importe;
 
-        _context.Transacciones.Add(transaccion);
         _context.SaldosDetalle.Add(saldoDet);
         await _context.SaveChangesAsync();
 
         return ServiceResult<AbonarSaldoResponseDto>.Success(new AbonarSaldoResponseDto
         {
-            TransaccionId              = transaccionId,
-            SaldoDetId                 = saldoDetId,
+            TransaccionId              = transaccion.TransaccionId,
+            SaldoDetId                 = saldoDet.SaldoDetId,
             Folio                      = transaccion.TransaccionNoReferen!,
             Importe                    = request.Importe,
             MontoDisponibleActualizado = usuario.MontoDisponible,
@@ -148,13 +146,10 @@ public class AccountService : IAccountService
         if (titular.MontoDisponible < request.Importe)
             return ServiceResult<RestarSaldoResponseDto>.Error("Saldo insuficiente.");
 
-        var ahora         = DateTime.Now;
-        long transaccionId = await NextId("seq_TransaccionId");
-        long saldoDetId    = await NextId("seq_SaldoDetId");
+        var ahora = DateTime.Now;
 
         var transaccion = new Transaccion
         {
-            TransaccionId        = transaccionId,
             UsuarioId            = usuario.UsuarioId,
             TransaccionTipo      = "C",
             TransaccionFecha     = ahora,
@@ -165,11 +160,13 @@ public class AccountService : IAccountService
             TransaccionSucursal  = request.Sucursal
         };
 
+        _context.Transacciones.Add(transaccion);
+        await _context.SaveChangesAsync();
+
         var saldoDet = new SaldoDetalle
         {
-            SaldoDetId        = saldoDetId,
             UsuarioId         = usuario.UsuarioId,
-            TransaccionId     = transaccionId,
+            TransaccionId     = transaccion.TransaccionId,
             SaldoDetAsignado  = 0,
             SaldoDetConsumido = request.Importe,
             SaldoDetFecha     = ahora
@@ -178,14 +175,13 @@ public class AccountService : IAccountService
         titular.MontoDisponible -= request.Importe;
         titular.MontoUtilizado  += request.Importe;
 
-        _context.Transacciones.Add(transaccion);
         _context.SaldosDetalle.Add(saldoDet);
         await _context.SaveChangesAsync();
 
         return ServiceResult<RestarSaldoResponseDto>.Success(new RestarSaldoResponseDto
         {
-            TransaccionId              = transaccionId,
-            SaldoDetId                 = saldoDetId,
+            TransaccionId              = transaccion.TransaccionId,
+            SaldoDetId                 = saldoDet.SaldoDetId,
             Folio                      = transaccion.TransaccionNoReferen!,
             Importe                    = request.Importe,
             MontoDisponibleActualizado = titular.MontoDisponible,
@@ -208,16 +204,5 @@ public class AccountService : IAccountService
         while (await _context.Transacciones.AnyAsync(t => t.TransaccionNoReferen == folio));
 
         return folio;
-    }
-
-    private async Task<long> NextId(string sequence)
-    {
-        var conn = _context.Database.GetDbConnection();
-        if (conn.State != System.Data.ConnectionState.Open)
-            await conn.OpenAsync();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = $"SELECT NEXT VALUE FOR {sequence}";
-        var result = await cmd.ExecuteScalarAsync();
-        return Convert.ToInt64(result);
     }
 }

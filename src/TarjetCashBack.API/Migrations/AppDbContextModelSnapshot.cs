@@ -25,7 +25,10 @@ namespace TarjetCashBack.API.Migrations
             modelBuilder.Entity("TarjetCashBack.API.Models.Entities.Negocio", b =>
                 {
                     b.Property<decimal>("NegocioId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(16, 0)");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<decimal>("NegocioId"));
 
                     b.Property<short>("NegocioActivo")
                         .HasColumnType("smallint");
@@ -91,7 +94,10 @@ namespace TarjetCashBack.API.Migrations
             modelBuilder.Entity("TarjetCashBack.API.Models.Entities.SaldoDetalle", b =>
                 {
                     b.Property<decimal>("SaldoDetId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(16, 0)");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<decimal>("SaldoDetId"));
 
                     b.Property<decimal>("SaldoDetAsignado")
                         .HasColumnType("decimal(10, 0)");
@@ -120,7 +126,10 @@ namespace TarjetCashBack.API.Migrations
             modelBuilder.Entity("TarjetCashBack.API.Models.Entities.Transaccion", b =>
                 {
                     b.Property<decimal>("TransaccionId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(16, 0)");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<decimal>("TransaccionId"));
 
                     b.Property<DateTime>("TransaccionFecha")
                         .HasColumnType("datetime2");
@@ -171,7 +180,10 @@ namespace TarjetCashBack.API.Migrations
             modelBuilder.Entity("TarjetCashBack.API.Models.Entities.Usuario", b =>
                 {
                     b.Property<decimal>("UsuarioId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(16, 0)");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<decimal>("UsuarioId"));
 
                     b.Property<decimal?>("IdTitular")
                         .HasColumnType("decimal(16, 0)");

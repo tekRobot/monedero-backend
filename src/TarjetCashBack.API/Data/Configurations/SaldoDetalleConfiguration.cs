@@ -11,7 +11,7 @@ public class SaldoDetalleConfiguration : IEntityTypeConfiguration<SaldoDetalle>
         builder.ToTable("SaldoDetalle");
 
         builder.HasKey(e => e.SaldoDetId);
-        builder.Property(e => e.SaldoDetId).HasColumnType("decimal(16, 0)").ValueGeneratedNever();
+        builder.Property(e => e.SaldoDetId).HasColumnType("decimal(16, 0)").ValueGeneratedOnAdd();
 
         builder.Property(e => e.UsuarioId).HasColumnType("decimal(16, 0)").IsRequired();
         builder.Property(e => e.TransaccionId).HasColumnType("decimal(16, 0)").IsRequired();
